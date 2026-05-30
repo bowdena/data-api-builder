@@ -1,0 +1,17 @@
+services:
+  dab:
+    image: mcr.microsoft.com/azure-databases/data-api-builder:latest
+    container_name: dab
+    ports:
+      - "5000:5000"
+    environment:
+      # Connection string referenced by @env('DATABASE_CONNECTION_STRING')
+      # in dab-config.json. Defined in .env (see .env.example).
+      DATABASE_CONNECTION_STRING: ${DATABASE_CONNECTION_STRING}
+    volumes:
+      # Mount the config read-only so it can be edited without rebuilding.
+      - ./dab-config.json:/App/dab-config.json:ro
+    # Lets the container reach Postgres running on the host (Linux).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
